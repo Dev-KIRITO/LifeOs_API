@@ -1,0 +1,495 @@
+# Evolução do Projeto ToDoList — API / Backend
+
+Você é um desenvolvedor backend especialista em .NET 10, ASP.NET Core, Entity Framework Core e SQL Server.
+
+Estou evoluindo o projeto `ToDoList`, uma API .NET que faz parte de um ecossistema chamado LifeOS.
+
+IMPORTANTE:
+- Este prompt é EXCLUSIVAMENTE para o BACKEND/API.
+- NÃO altere o projeto React.
+- NÃO implemente componentes ou páginas de frontend.
+- Ao final, entregue todos os arquivos/códigos necessários para a API.
+- Antes de codificar, LEIA os arquivos existentes do projeto para entender e preservar os padrões atuais.
+
+==================================================
+1. CONTEXTO ATUAL DA API
+==================================================
+
+Projeto:
+`ToDoList`
+
+Stack:
+- .NET 10
+- ASP.NET Core Web API
+- Entity Framework Core 10.0.5
+- SQL Server / LocalDB
+- JWT Bearer Authentication
+- BCrypt para hash de senha
+- Scalar OpenAPI
+- CORS liberado em desenvolvimento
+
+Arquitetura existente:
+
+Controllers
+    ↓
+Services
+    ↓
+AppDbContext
+    ↓
+SQL Server
+
+O projeto utiliza:
+- Entidades
+- DTOs de Create
+- DTOs de Update
+- DTOs de Response
+- Mappers dedicados
+- Services
+- Controllers
+- EF Core
+- Migrations
+
+Módulos já existentes:
+- Auth / Usuário
+- Categorias
+- Projetos
+- Tarefas
+- Comentários
+- Hábitos
+- Streaks
+- Agenda / Eventos
+
+Endpoints existentes incluem:
+
+/api/categorias
+/api/projetos
+/api/tarefa
+/api/tarefas/{id}/comentarios
+/api/habitos/*
+/api/eventos/*
+
+==================================================
+2. REGRAS DE COMPATIBILIDADE
+==================================================
+
+Esta regra é CRÍTICA.
+
+NENHUM contrato existente pode ser quebrado.
+
+O frontend legado já utiliza:
+
+Login
+Registro
+JWT
+CRUD básico de tarefas
+Comentários
+
+A criação dos novos recursos deve ser ADITIVA.
+
+Não remova:
+- endpoints existentes
+- propriedades existentes
+- DTOs existentes
+- rotas existentes
+- métodos existentes
+- respostas existentes
+
+Não altere contratos existentes de forma incompatível.
+
+O CRUD básico de tarefas:
+
+{
+  "titulo": "...",
+  "descricao": "..."
+}
+
+deve continuar funcionando exatamente como antes.
+
+Caso seja necessário adicionar propriedades às entidades ou DTOs, faça isso de maneira compatível.
+
+==================================================
+3. SEGURANÇA E MULTIUSUÁRIO
+==================================================
+
+Todas as novas funcionalidades protegidas devem utilizar JWT.
+
+As regras existentes devem ser preservadas:
+
+- JWT obrigatório, exceto register/login.
+- Obter `UsuarioId` exclusivamente a partir do token autenticado.
+- Nunca confiar em `UsuarioId` enviado pelo cliente.
+- Todo recurso deve ser filtrado pelo usuário autenticado.
+- Um usuário não pode consultar, editar ou excluir recurso pertencente a outro usuário.
+- Quando houver tentativa de acessar recurso de outro usuário, retornar HTTP 403 conforme padrão já existente.
+- E-mail deve continuar sendo único case-insensitive.
+- Senha nunca pode aparecer em DTO de Response.
+- Manter o padrão atual de erros JSON:
+
+{
+  "message": "...",
+  "errors": [...]
+}
+
+Não crie um mecanismo paralelo de autenticação/autorização.
+
+==================================================
+4. LEIA PRIMEIRO O PROJETO
+==================================================
+
+ANTES DE IMPLEMENTAR QUALQUER CÓDIGO:
+
+Analise os arquivos existentes e identifique exemplos reais de:
+
+- Categoria
+- Projeto
+- Tarefa
+- Hábito
+- Evento
+- Usuário
+- DTOs
+- Mappers
+- Services
+- Controllers
+- AppDbContext
+- Configuração JWT
+- Validações
+- Tratamento de erros
+- Migrations
+- Organização das pastas
+
+Use os padrões EXISTENTES como referência.
+
+Não invente uma arquitetura nova se já existir uma solução equivalente no projeto.
+
+==================================================
+5. MELHORIA 1 — LISTA DE COMPRAS
+==================================================
+
+Crie uma nova entidade:
+
+`ItemCompra`
+
+Campos mínimos:
+
+- Id
+- Nome
+- Quantidade
+- Unidade
+- CategoriaId opcional, se a arquitetura atual permitir/recomendar relacionamento
+- Comprado
+- UsuarioId
+- DataCriacao
+- DataAtualizacao
+
+Requisitos:
+
+- Nome obrigatório.
+- Quantidade deve aceitar apenas valores válidos.
+- Quantidade não pode ser negativa.
+- `Comprado` deve ser boolean.
+- UsuarioId deve ser obtido do JWT.
+- Categoria deve ser opcional.
+- Datas devem ser controladas pelo backend.
+
+Crie seguindo exatamente o padrão das entidades existentes:
+
+- Entity
+- CreateDTO
+- UpdateDTO
+- ResponseDTO
+- Mapper
+- Service
+- Controller
+
+Endpoint base:
+
+`/api/compras`
+
+Implemente CRUD completo:
+
+GET
+    /api/compras
+
+GET
+    /api/compras/{id}
+
+POST
+    /api/compras
+
+PUT
+    /api/compras/{id}
+
+DELETE
+    /api/compras/{id}
+
+Se fizer sentido conforme o padrão existente, também crie uma operação específica para marcar/desmarcar item como comprado.
+
+Exemplo conceitual:
+
+PATCH
+    /api/compras/{id}/comprado
+
+Mas SOMENTE se isso estiver alinhado com a arquitetura atual.
+
+==================================================
+6. FILTRO POR USUÁRIO
+==================================================
+
+Todos os endpoints de compras devem funcionar desta maneira:
+
+GET:
+retornar somente os itens do usuário autenticado.
+
+GET /{id}:
+- recurso do usuário → retornar.
+- recurso de outro usuário → 403.
+- inexistente → 404.
+
+PUT:
+- recurso do usuário → permitir.
+- outro usuário → 403.
+- inexistente → 404.
+
+DELETE:
+- recurso do usuário → permitir.
+- outro usuário → 403.
+- inexistente → 404.
+
+POST:
+- ignorar qualquer UsuarioId enviado pelo cliente.
+- usar UsuarioId do JWT.
+
+==================================================
+7. RELACIONAMENTO COM CATEGORIAS
+==================================================
+
+Analise como Categorias já estão implementadas.
+
+Se `CategoriaId` for utilizado como FK:
+
+- configure corretamente o relacionamento no EF Core;
+- permita categoria nula;
+- valide se a categoria pertence ao usuário;
+- não permita associar item de compra à categoria de outro usuário;
+- preserve integridade referencial.
+
+Não altere o comportamento atual das categorias.
+
+==================================================
+8. VALIDAÇÃO DOS CAMPOS NUMÉRICOS
+==================================================
+
+Faça também uma auditoria no BACKEND das entidades que possuem campos numéricos relacionados às funcionalidades:
+
+- Fitness
+- Hábitos
+- Goals
+- Finance
+- Study
+
+Procure campos como:
+- quantidade
+- duração
+- distância
+- peso
+- água
+- valores financeiros
+- metas
+- porcentagens
+- contadores
+- frequência
+- minutos
+- horas
+- repetições
+- séries
+- etc.
+
+Para cada campo numérico:
+
+1. Identifique o significado.
+2. Defina limites coerentes.
+3. Evite valores negativos quando não fizerem sentido.
+4. Adicione validações nos DTOs quando apropriado.
+5. Reforce as regras no Service.
+6. Não confie somente na validação do frontend.
+
+IMPORTANTE:
+Não altere valores existentes arbitrariamente.
+
+Caso algum limite seja potencialmente destrutivo para dados existentes, preserve compatibilidade e explique a decisão.
+
+==================================================
+9. MELHORIA 5 — PERFIL / USUÁRIO
+==================================================
+
+Analise o módulo de Usuário/Auth existente.
+
+Implemente no backend o necessário para permitir:
+
+- consultar dados atuais do usuário autenticado;
+- editar nome;
+- editar e-mail;
+- trocar senha;
+- atualizar avatar, caso a arquitetura atual suporte armazenamento dessa informação.
+
+Crie endpoint apropriado para perfil, seguindo o padrão atual.
+
+Exemplo conceitual:
+
+GET
+/api/usuario/me
+
+PUT
+/api/usuario/me
+
+PUT
+/api/usuario/me/senha
+
+Use os nomes reais adotados pelo projeto caso já exista um padrão equivalente.
+
+REGRAS:
+
+- Não permitir alterar o Id.
+- Não permitir alterar UsuarioId.
+- Validar e-mail único case-insensitive.
+- Para troca de senha, exigir senha atual quando isso for compatível com o fluxo atual.
+- Nunca retornar senha.
+- Continuar usando BCrypt.
+- Não armazenar senha em texto puro.
+
+==================================================
+10. ESTATÍSTICAS DO PERFIL
+==================================================
+
+O frontend precisará exibir:
+
+- número de tarefas concluídas;
+- streak atual de hábitos;
+- número de projetos ativos.
+
+Analise os endpoints/services existentes e implemente a maneira mais adequada de fornecer essas estatísticas.
+
+Pode ser:
+
+GET
+/api/usuario/me/estatisticas
+
+ou uma extensão equivalente do endpoint de perfil.
+
+Evite criar consultas duplicadas desnecessárias.
+
+As estatísticas devem considerar SOMENTE os dados do usuário autenticado.
+
+Defina claramente:
+
+- o que é tarefa concluída;
+- o que é projeto ativo;
+- como determinar o streak atual.
+
+Use as regras já existentes no projeto.
+
+==================================================
+11. MIGRATIONS
+==================================================
+
+Crie/atualize as migrations necessárias.
+
+A migration deve contemplar:
+
+- ItemCompra
+- relacionamentos
+- índices necessários
+- alterações no usuário, se necessárias
+
+Não apague dados existentes.
+
+Não recrie o banco desnecessariamente.
+
+Se houver migration existente ainda não aplicada, respeite a estrutura atual.
+
+==================================================
+12. DOCUMENTAÇÃO
+==================================================
+
+Atualize a documentação existente dentro de:
+
+`Docs/`
+
+Não crie uma documentação paralela se já existir uma estrutura.
+
+Documente:
+
+- ItemCompra
+- endpoints de compras
+- DTOs
+- regras de autorização
+- validações
+- endpoints de perfil
+- estatísticas
+- migrations
+- exemplos de requests/responses
+
+Atualize também qualquer documentação da API que esteja diretamente relacionada aos novos endpoints.
+
+==================================================
+13. TESTES / VERIFICAÇÃO
+==================================================
+
+Depois da implementação, verifique:
+
+- build da API;
+- migrations;
+- endpoints;
+- autenticação;
+- autorização;
+- CRUD de compras;
+- validações;
+- perfil;
+- troca de senha;
+- estatísticas.
+
+Teste especialmente:
+
+1. usuário A cria item.
+2. usuário A consulta item.
+3. usuário B tenta consultar item de A.
+4. usuário B tenta editar item de A.
+5. usuário B tenta excluir item de A.
+6. usuário A marca como comprado.
+7. quantidade negativa.
+8. categoria pertencente a outro usuário.
+9. e-mail duplicado.
+10. senha incorreta.
+11. senha correta.
+12. tarefas antigas continuam funcionando.
+
+==================================================
+14. FORMATO DA ENTREGA
+==================================================
+
+Ao finalizar, organize a resposta assim:
+
+1. Arquitetura analisada
+2. Arquivos criados
+3. Arquivos alterados
+4. Entidade ItemCompra
+5. DTOs
+6. Mapper
+7. Service
+8. Controller
+9. Alterações no Usuário/Auth
+10. Validações numéricas
+11. DbContext
+12. Migration
+13. Documentação
+14. Testes realizados
+15. Endpoints finais da API
+
+Para cada arquivo alterado ou criado, apresente o código completo quando necessário.
+
+NÃO entregue pseudocódigo.
+
+NÃO omita partes importantes com comentários como:
+"restante do código permanece igual".
+
+O objetivo é deixar o BACKEND pronto para ser consumido posteriormente pelo frontend React.

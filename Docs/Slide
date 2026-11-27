@@ -1,0 +1,191 @@
+# PROMPT PARA GERAÇÃO DE SLIDES - Ecossistema Organização Pessoal (.NET 10) - API ToDoList
+
+> Copie e cole este prompt em uma IA geradora de slides (Gamma.app, Canva Magic Presentation, Beautiful.ai, Microsoft Copilot para PowerPoint, Slidesgo AI).
+> Testado com: Gamma.app "Create with AI > Paste", Canva Magic Design, Beautiful.ai "DesignerBot".
+> Tempo estimado de apresentação: 8 minutos (40s por slide) | 12 slides | Formato: 16:9 | Idioma: pt-BR
+
+---
+
+## PROMPT PRONTO PARA USO (cole integralmente):
+
+```
+ROLE: Você é um designer de apresentações tech sênior + arquiteto .NET.
+CONTEXTO: Projeto ToDoList faz parte do ecossistema LifeOS. Evoluiu de protótipo simples (título/descrição) para API RESTful completa em .NET 10 sem quebrar o front legado ToDoListFront.
+OBJETIVO: Crie uma apresentação profissional de 12 SLIDES com design moderno, tema escuro (background #0F172A slate-900), acentos #6366F1 (indigo primário), #06B6D4 (cyan secundário) e #F59E0B (âmbar destaque), tipografia Inter/Manrope, ícones Lucide/Phosphor, diagramas Mermaid-like, cards com bordas rounded-2xl, sombras suaves, tabelas zebradas e badges coloridos. Cada bloco: max 40 palavras, bullets curtos, 1 área visual por slide. Gere notas do palestrante (30s por slide).
+TÍTULO: "Ecossistema de Organização Pessoal - Evolução da API ToDoList (.NET 10)"
+
+[CONTEÚDO DOS 12 SLIDES - SIGA EXATAMENTE:]
+
+SLIDE 1 - CAPA
+Título grande: "Ecossistema de Organização Pessoal"
+Subtítulo: "Da ToDoList Simples ao Ecossistema Completo | .NET 10 • EF Core 10.0.5 • SQL Server LocalDB • JWT Bearer 1h • BCrypt • Scalar OpenAPI"
+Rodapé: "API RESTful | Arquitetura em Camadas | Compatibilidade Total com Front Legado | LifeOS"
+Visual: Ilustração isométrica de dashboard com 5 widgets: kanban de tarefas, calendário, gráfico de streaks, lista de projetos e carrinho de compras. Badges no canto: "9 Entidades | 9 Controllers | 44 Endpoints".
+CTA discreto: "http://localhost:5026/scalar/v1"
+
+SLIDE 2 - VISÃO GERAL E OBJETIVO
+Título: "Objetivo: Evoluir sem Quebrar"
+Layout 3 colunas com ícones:
+Coluna 1 PROBLEMA (vermelho): "ToDoList protótipo limitado a {titulo, descricao, concluida bool}"
+Coluna 2 SOLUÇÃO (verde): "Ecossistema em 6 módulos + hardening: Auth, Categorias/Projetos, Tarefas Avançada, Hábitos/Streaks, Agenda/Eventos + Lista de Compras"
+Coluna 3 PRINCÍPIO (indigo): "100% compatível - front antigo continua funcionando, ignora novos campos opcionais (nullable/default)"
+Box destaque ouro central: "Tudo que é novo é ADITIVO: novas tabelas, novos controllers, novos campos nullable/default. Nenhum contrato legado foi removido. {message, errors} padronizado."
+Rodapé: Princípio Docs/00-visao-geral.md
+
+SLIDE 3 - STACK TECNOLÓGICA
+Título: "Stack Moderna .NET 10"
+Grid 2x4 com ícones + versão:
+.NET 10.0 (net10.0, Nullable+ImplicitUsings) | EF Core 10.0.5 (ORM) | SQL Server LocalDB (Database=TodoList) | JWT Bearer (Issuer Aula01Api, Audience AlunosFullStack, 1h, SymmetricSecurityKey) | BCrypt.Net-Next 4.1.0 (hash) | Scalar.AspNetCore 2.13.15 (tema Moon, /scalar/v1, /openapi) | C# 12 | CORS DevCors (AllowAnyOrigin em dev)
+Diagrama pequeno horizontal: Controllers → Services (9: Usuario, Auth, Tarefa, Categoria, Projeto, Habito, Evento, Comentario, Compras) → Mappers+DTOs (Create/Update/Response) → Entities+Enums → AppDbContext → SQL Server
+Legenda: Program.cs centraliza DI, JWT, CORS, Scalar e ApiBehaviorOptions (400 com {message, errors})
+
+SLIDE 4 - ARQUITETURA EM CAMADAS
+Título: "Arquitetura Limpa e Escalável"
+Diagrama vertical em camadas (top-down) com cores:
+Controllers (9: Auth, Usuarios, Tarefa, Comentario, Categorias, Projetos, Habitos, Eventos, Compras) ↓ Services (lógica + validações + ownership, 9 services) ↓ Mappers+DTOs (Create/Update/Response, Trim(), Guid.NewGuid()) ↓ Entities (9) + 5 Enums ↓ AppDbContext.OnModelCreating (unique indexes, SetNull, Cascade, ValueConverter DateOnly) ↓ SQL Server
+Ao lado: lista de pastas com ícones de pasta: /Controllers /Services /Models/Entities /Models/DTOs/*Dto /Models/Enums /Data /Migrations
+Destaque box indigo: "Thin Controllers, Fat Services. ClaimTypes.NameIdentifier → GetUsuarioId(). 403 Forbid vs 404 NotFound."
+
+SLIDE 5 - MODELO DE DADOS - DIAGRAMA ER
+Título: "9 Entidades, 1 Usuário como Centro"
+Diagrama ER estilizado (Usuario no centro, estrela):
+Usuario 1──N Tarefa | Usuario 1──N Categoria | Usuario 1──N Projeto | Usuario 1──N Habito | Usuario 1──N EventoAgenda | Usuario 1──N Comentario | Usuario 1──N ItemCompra (NOVO)
+Categoria 1──N Tarefa (opcional, FK SetNull) | Projeto 1──N Tarefa (opcional, SetNull) | Categoria 1──N ItemCompra (opcional, FK SetNull) | Tarefa 1──N Comentario (Cascade) | Habito 1──N HabitoRegistro (Cascade, unique HabitoId+Data)
+Tabela ao lado (2 colunas):
+Usuario (Email unique index, PasswordHash nunca exposto) | Categoria (UsuarioId+Nome unique, Cor hex #RRGGBB default #6366F1, Icone, CreatedEm) | Projeto (UsuarioId+Nome unique, ArquivadoEm null=ativo) | Tarefa (enriquecida: Status, Prioridade, DataVencimento, DataConclusao auto, Recorrencia+Intervalo, CategoriaId?, ProjetoId?) | Habito (Frequencia, DiasSemanaBitmask, MetaSemanal 1-7, StreakAtual/MaiorStreak, Ativo) | HabitoRegistro (DateOnly + ValueConverter, unique, Observacao 500) | EventoAgenda (DataInicio/DataFim UTC, IsDiaInteiro, Cor, Status, Lembrete 5-1440min, Recorrencia) | Comentario (Conteudo 1-500, TarefaId Cascade) | ItemCompra [NOVO] (Nome required max100, Quantidade decimal >=0, Unidade, Comprado bool, CategoriaId? FK SetNull, UsuarioId FK Cascade, DataCriacao/DataAtualizacao UTC, index UsuarioId+Comprado)
+Badges: "Migrations: EcossistemaOrganizacaoPessoal + AddItemCompra"
+
+SLIDE 6 - ENUMS E EVOLUÇÃO DA TAREFA
+Título: "De Bool 'Concluida' para Ecossistema Rico"
+Comparativo Antes × Depois (split 50/50):
+ANTES (cinza): Tarefa {Id, Titulo string, Descricao string?, Concluida bool, DataCriacao DateTime}
+DEPOIS (indigo): + Status (0 Pendente, 1 EmAndamento, 2 Concluida, 3 Cancelada, 4 Adiada) + Prioridade (0 Baixa, 1 Media default, 2 Alta, 3 Urgente) + DataVencimento? + DataConclusao? (auto quando Status=Concluida) + Recorrencia (0 Nenhuma, 1 Diaria, 2 Semanal, 3 Mensal, 4 Anual, 5 Custom) + RecorrenciaIntervalo? + CategoriaId? + ProjetoId? + sync Concluida ↔ Status
+5 cards coloridos de enums com valores numéricos:
+PrioridadeTarefa 0-3 | StatusTarefa 0-4 | RecorrenciaTipo 0-5 | FrequenciaHabito (0 Diaria, 1 Semanal, 2 DiasEspecificos) | StatusEvento (0 Agendado, 1 Concluido, 2 Cancelado)
+Nota: "Compatibilidade: front legado envia só {titulo, descricao} → Status default Pendente, Concluida=false"
+
+SLIDE 7 - API REST - 44 ENDPOINTS DOCUMENTADOS
+Título: "API RESTful Completa + Compatível"
+Tabela moderna agrupada (6 grupos, zebra, badge método):
+Auth: POST /api/auth/register (201) • POST /api/auth/login (200 {token, usuario}) • GET /api/auth/{id} [Authorize]
+Usuarios: GET /api/usuarios • GET /api/usuarios/{id}
+Categorias [Authorize]: GET /api/categorias • GET /api/categorias/{id} • POST /api/categorias {nome, cor, icone} • PUT /api/categorias/{id} • DELETE /api/categorias/{id}
+Projetos [Authorize]: GET /api/projetos • GET /api/projetos/{id} • POST /api/projetos • PUT /api/projetos/{id} • DELETE /api/projetos/{id} • POST /api/projetos/{id}/arquivar • POST /api/projetos/{id}/desarquivar
+Tarefas [Authorize] /api/tarefa: GET ?status&prioridade&categoriaId&projetoId&vencimentoAte&concluida&search • GET /{id} • POST • PUT /{id} • DELETE /{id} • PATCH /{id}/status {status:2} • POST /{id}/duplicar
+Comentários: GET /api/tarefas/{tarefaId}/comentarios • POST /api/tarefas/{tarefaId}/comentarios {conteudo} • DELETE /api/tarefas/{tarefaId}/comentarios/{id}
+Hábitos: GET /api/habitos • GET /api/habitos/{id} • POST • PUT • DELETE • POST /{id}/checkin {data:YYYY-MM-DD, concluido} • DELETE /{id}/checkin/{data} • GET /{id}/registros?de&ate • GET /{id}/streak {streakAtual, maiorStreak, totalConcluidos}
+Eventos: GET /api/eventos?de&ate&status • GET /{id} • POST {titulo,dataInicio,dataFim,isDiaInteiro,cor,lembreteMinutosAntes} • PUT • DELETE • PATCH /{id}/status
+Compras [NOVO] [Authorize] /api/compras: GET /api/compras [filtra por usuario] • GET /{id} (403 se outro usuário, 404 se inexistente) • POST {nome, quantidade, unidade, categoriaId?} (UsuarioId do JWT, ignora do body) • PUT /{id} • DELETE /{id} • PATCH /{id}/comprado {comprado: true} (opcional, marca/desmarca)
+Badges: verde "Scalar em /scalar/v1 - Teste interativo" • azul "Compatibilidade: legado {titulo, descricao} funciona" • amarelo "IDs Guid • Auth Bearer <JWT> exceto register/login" • roxo "NOVO: /api/compras 6 endpoints"
+
+SLIDE 8 - LISTA DE COMPRAS [NOVO] — ItemCompra
+Título: "Novo Módulo: Lista de Compras Inteligente"
+Layout 2 colunas:
+Esquerda - ENTIDADE (card código):
+ItemCompra { Guid Id PK • string Nome required max100 trim • decimal Quantidade >=0 (validação DTO + Service, não negativa) • string? Unidade (ex: kg, L, un) • Guid? CategoriaId FK SetNull opcional • bool Comprado default false • Guid UsuarioId FK Cascade • DateTime DataCriacao/DataAtualizacao UTC (backend) }
+Relacionamentos: Usuario 1──N ItemCompra (Cascade, isolado por UsuarioId) | Categoria 1──N ItemCompra (opcional, SetNull, valida ownership)
+Direita - ENDPOINTS + REGRAS (badges + bullets):
+CRUD + PATCH: GET /api/compras (só do usuário) • GET /{id} (403 outro usuário) • POST (ignora UsuarioId do body, usa JWT) • PUT /{id} (403/404) • DELETE /{id} (403/404) • PATCH /{id}/comprado (marca/desmarca, alinha com PATCH /tarefa/{id}/status)
+Validações: Nome obrigatório trim | Quantidade >0 e < 99999, não negativa, valida tipo decimal | Comprado boolean | CategoriaId se informada deve pertencer ao mesmo UsuarioId senão 400 | Datas controladas pelo backend (UtcNow) | UsuarioId sempre do ClaimTypes.NameIdentifier
+Padrão: Entity → CreateDTO/UpdateDTO/ResponseDTO → Mapper → Service (filtra por usuarioId) → Controller [Authorize] → AppDbContext (DbSet<ItemCompras> + OnModelCreating + index UsuarioId) → Migration AddItemCompra
+Visual: mockup de carrinho + lista com checkbox Comprado (verde quando true), filtro por categoria, contador "3/10 comprados". Exemplo JSON: {nome:"Leite", quantidade:2, unidade:"L", categoriaId:"guid", comprado:false}
+
+SLIDE 9 - REGRAS DE NEGÓCIO INTELIGENTES
+Título: "Validações que Protegem o Negócio"
+5 cards com ícones + borda colorida:
+1) TAREFA (indigo): Título required max200 trim | anti-duplicidade mesmo título (ToLower) por usuarioId com Status!=Cancelada nos últimos 30 dias → 409 Conflict | sync Concluida↔Status (legado) | Recorrencia != Nenhuma exige Intervalo >=1, ao concluir clona próxima ocorrência (AddDays/Months) | Categoria/Projeto deve pertencer ao usuarioId senão 400 | Filtros combináveis + search contains
+2) CATEGORIA/PROJETO (cyan): Nome único por usuário (unique UsuarioId+Nome) trim max 50/100 | Cor hex regex ^#[0-9A-Fa-f]{6}$ default #6366F1 | OnDelete SetNull nas tarefas e compras | Projeto arquivado bloqueia novas tarefas (400) | Limite 20 por usuário
+3) HÁBITOS (âmbar): Nome único entre ativos | Frequencia=DiasEspecificos exige DiasSemanaBitmask !=0 (Seg 1<<0...Dom 1<<6) | MetaSemanal 1-7 se Semanal | Check-in upsert único (HabitoId,Data) DateOnly não futuro, Ativo=true | Streak: Diaria= dias consecutivos, DiasEspecificos= só dias do bitmask, Semanal= semanas com registros>=Meta | Recalcula em checkin/delete | todos isolados por UsuarioId
+4) EVENTOS (slate): DataFim > DataInicio | duração 5min-24h (exceto IsDiaInteiro 00:00-23:59) | anti-sobreposição retorna 201 + header X-Warning (não bloqueia) | Lembrete 5-1440min | Status Agendado→Concluido/Cancelado apenas | Filtros de/ate em DataInicio
+5) COMPRAS [NOVO] (emerald): Nome required | Quantidade decimal >=0, valida no DTO (Range 0-99999) + Service (não negativa) | Unidade opcional max20 | Comprado bool | Categoria opcional com ownership check | Filtro GET só do usuário, 403 se outro usuário | Auditoria de campos numéricos (quantidade, duração, etc.) com limites coerentes
+Transversal: Trim() em strings, Guid.NewGuid() no Service, Paginação pageSize 20
+
+SLIDE 10 - SEGURANÇA E ISOLAMENTO MULTIUSUÁRIO
+Título: "Segurança por Design"
+Diagrama fluxo horizontal com setas:
+Login {email, senha} → BCrypt.Verify → AuthService.GerarToken (Claims: NameIdentifier=UsuarioId, Name, Email, Expires 1h, Issuer Aula01Api, Audience AlunosFullStack, HmacSha256) → Response {token} → Header Authorization: Bearer <JWT> → [Authorize] → ClaimTypes.NameIdentifier → Services.Where(t=>t.UsuarioId==usuarioId) → 403 Forbid (recurso de outro usuário) vs 404 NotFound (inexistente)
+Lista checklist com ícones check:
+Email único case-insensitive (ToLower + unique index) | Senha 6-16 chars, hash BCrypt, nunca em ResponseDto | JWT obrigatório exceto register/login | Nunca confiar em UsuarioId do cliente | Todo recurso filtrado por usuário autenticado | GetUsuarioId() via token apenas | Erro padrão {message, errors} | Logs não expõem stack
+Box vermelho alerta: "Se tentar acessar recurso de outro usuário → 403 Acesso negado (não 404, para não vazar existência)"
+
+SLIDE 11 - ROADMAP EM 6 FASES (Sem Breaking Change)
+Título: "Roadmap: Entrega Incremental e Segura"
+Timeline horizontal 6 etapas com ícones e duração:
+FASE 0 Hardening 1d [✅ DONE]: Email unique index, ApiBehaviorOptions padronizado, Docs/00-04
+→ FASE 1 Categorias & Projetos 2d [P1]: Enums → Categoria/Projeto entities → DbSets + OnModelCreating unique+SetNull → DTOs/Mappers/Services/Controllers → Migration AddCategoriasProjetos
+→ FASE 2 Tarefas Avançada 2d [P1]: Enriquecer Tarefa (nullable/default) → DTOs opcionais → Mapper sync Concluida↔Status → Service validações (duplicidade, ownership, recorrência, filtros) → Migration EnriquecerTarefas → Validar front legado
+→ FASE 3 Hábitos & Streaks 3d [P2]: Habito+HabitoRegistro (DateOnly converter) → Service streak (diaria/diasEspecificos/semanal) → Controllers /habitos + /checkin → Migration AddHabitos
+→ FASE 4 Agenda/Eventos 2d [P2]: EventoAgenda → Service DataFim>DataInicio + X-Warning sobreposição → Controller /eventos com filtros de/ate → Migration AddEventos
+→ FASE 5 Lista de Compras 2d [P1] [NOVO]: ItemCompra (Nome/Quantidade/Unidade/Comprado/CategoriaId?/UsuarioId) → DTOs/Mappers → Service validação quantidade >=0 + ownership categoria + filtro por usuário (403/404) → Controller /api/compras (CRUD + PATCH /comprado) → DbSet + OnModelCreating (SetNull categoria, Cascade usuário, index UsuarioId) → Migration AddItemCompra → Testes isolamento usuário
+→ FASE 6 Polimento: Paginação+search em todos lists, Scalar annotations, ToDoList.http, testes manuais, auditoria campos numéricos
+Box ouro central: "Regras de ouro: Nunca remover campo (manter concluida) | Novos campos nullable/default | Novas rotas não conflitam com /api/tarefa | Testar front após cada fase: login→criar→listar→concluir | Lista de compras 100% isolada por usuário"
+Rodapé comandos: dotnet build | dotnet ef migrations add AddItemCompra | dotnet ef database update | dotnet run --launch-profile http
+
+SLIDE 12 - CONCLUSÃO E PRÓXIMOS PASSOS
+Título: "Resultado: De Protótipo a Produto"
+3 métricas grandes com ícones: 9 Entidades | 9 Controllers | 44 Endpoints Documentados | 5 Enums | 5 Migrations
+Checklist entregue (verde): ✅ Compatibilidade preservada (front legado) ✅ Lista de Compras entregue (/api/compras 6 endpoints) ✅ Docs em /Docs (00 visao-geral, 01 banco, 02 rotas, 03 regras, 04 roadmap) ✅ Migrations prontas + localdb TodoList ✅ Scalar em dev (/scalar/v1) ✅ JWT 1h + BCrypt ✅ Filtros, paginação, search, recorrência, streaks, sobreposição com warning, validação quantidade
+Próximos passos (roadmap futuro): Perfil /api/usuario/me + /me/senha + /me/estatisticas (tarefas concluídas, streak atual, projetos ativos), Validação numérica transversal (Fitness/Hábitos/Goals/Finance), Notificações de lembrete, Frontend ecossistema LifeOS
+CTA final grande botão indigo: "dotnet run --launch-profile http → http://localhost:5026/scalar/v1"
+Visual: mockup de dashboard final com calendário + kanban + gráfico de streaks + sidebar de projetos/categorias. QR code para Scalar.
+Notas: "Deploy: SQL Server localdb em dev, Azure SQL em prod. Não recriar banco, migrations aditivas."
+
+[INSTRUÇÕES DE DESIGN - OBRIGATÓRIAS:]
+- Estilo: tech/minimalista, dark mode slate-900, cards rounded-2xl, sombras soft, bordas 1px slate-700
+- Paleta: #6366F1 indigo (primário, botões/badges), #06B6D4 cyan (hábitos), #F59E0B âmbar (eventos), #10B981 emerald (sucesso), #EF4444 red (erro), texto slate-100/400
+- Tipografia: Inter ou Manrope, títulos 32-40px bold, subtítulos 18px medium, body 14px, code JetBrains Mono
+- Ícones: Lucide ou Phosphor, outline 1.5px, 24px
+- Diagramas: estilo Mermaid, setas retas, caixas com header colorido
+- Tabelas: zebradas, header indigo, linhas hover slate-800
+- Cada slide: max 1 imagem/ilustração, max 40 palavras por bloco, bullets com 5-7 palavras
+- Rodapé de cada slide: "ToDoList API • .NET 10 • LifeOS" + número do slide
+- Exporte 16:9, 1920x1080, PDF + PPTX
+
+[NOTAS DO PALESTRANTE - GERE PARA CADA SLIDE 30s DE FALA:]
+- Tom: técnico mas acessível, foco em decisões de arquitetura e compatibilidade
+- Slide 1: apresentar LifeOS e por que ToDoList é o core
+- Slide 2-4: explicar trade-off evoluir vs reescrever
+- Slide 5-8: detalhar modelo, ItemCompra e regras com exemplos reais do código
+- Slide 9-10: enfatizar validações e segurança multiusuário (compras isoladas)
+- Slide 11-12: mostrar entrega incremental e próximos passos (perfil/estatísticas)
+
+[CONSTRAINTS - NÃO FAÇA:]
+- Não invente endpoints que não existem (use lista exata acima)
+- Não use tema claro, não use cores neon
+- Não coloque muito texto (max 40 palavras por bloco)
+- Não omita Scalar / JWT detalhes
+```
+
+---
+
+## VARIAÇÃO CURTA (para IAs com limite de ~1500 caracteres):
+
+```
+Crie 12 slides dark slate-900 indigo #6366F1 "Ecossistema ToDoList .NET10" LifeOS. S1 capa 9 entidades 9 controllers 44 endpoints. S2 objetivo sem breaking change, nullable/default, front {titulo,descricao} ok. S3 stack .NET10 EF LocalDB JWT Aula01Api/AlunosFullStack BCrypt Scalar Moon. S4 Controllers(9)->Services(9)->Mappers DTOs->Entities 9+5 enums->AppDbContext->SQL. S5 ER Usuario 1-N Tarefa/Categoria/Projeto/Habito/Evento/Comentario/ItemCompra, Categoria 1-N Tarefa/ItemCompra SetNull. S6 enums Prioridade 0-3 Status 0-4 Recorrencia 0-5 Frequencia 0-2 StatusEvento 0-2. S7 REST 44 endpoints: Auth(3) Categorias(5) Projetos(7) Tarefa(7) Comentarios(3) Habitos(9) Eventos(6) Compras(6): /api/compras CRUD+PATCH /comprado. S8 LISTA COMPRAS: ItemCompra Nome required Quantidade >=0 Unidade CategoriaId? Comprado bool UsuarioId JWT DataCriacao. S9 regras: anti-duplicidade 409 cor hex max20 streak bitmask X-Warning quantidade >=0. S10 segurança JWT 1h BCrypt Claim 403vs404 compras isoladas. S11 roadmap 6 fases: 0 hardening 1 cat/proj 2 tarefas 3 hábitos 4 eventos 5 compras 6 polimento. S12 conclusão 9 entidades Scalar /scalar/v1 próximos perfil/estatísticas. Design tech cards rounded Inter Lucide 16:9.
+```
+
+---
+
+## DICA DE USO:
+1. **Gamma.app** (recomendado): https://gamma.app → "Create with AI" → "Paste" → cole o PROMPT PRONTO → escolha "Dark" + "Indigo" → Generate
+2. **Canva**: Magic Media / Magic Presentation → cole prompt → ajuste para Dark + Indigo #6366F1
+3. **Beautiful.ai**: DesignerBot → cole prompt
+4. **Copilot PowerPoint**: "Create presentation from prompt"
+5. Ajuste fino: troque ilustrações por screenshots reais do Scalar em /scalar/v1
+6. Exporte como PDF e PPTX (16:9)
+7. Apresente em 8 minutos (40s por slide) — use notas do palestrante geradas
+
+## CHECKLIST DE VALIDAÇÃO (antes de apresentar):
+- [ ] Todos os 44 endpoints listados existem nos Controllers (Auth 3, Usuarios 2, Categorias 5, Projetos 7, Tarefa 7, Comentarios 3, Habitos 9, Eventos 6, Compras 6)
+- [ ] Cores #6366F1, #06B6D4, #F59E0B aplicadas + badge roxo para NOVO ItemCompra
+- [ ] Diagrama ER tem Usuario no centro + SetNull/Cascade + ItemCompra com Categoria opcional
+- [ ] Slide 8 lista ItemCompra correto: Nome required, Quantidade >=0, CategoriaId? ownership, Comprado bool, datas backend
+- [ ] Slide 10 mostra fluxo JWT completo (Issuer Aula01Api, Audience AlunosFullStack) e 403 vs 404 para compras
+- [ ] Slide 7 inclui /api/compras 6 endpoints com filtro por usuário
+- [ ] Nenhum contrato legado removido (slide 2 e 6 reforçam compatibilidade)
+- [ ] Rodapé "ToDoList API • .NET 10 • LifeOS" em todos
+
+> Tempo estimado agora: 8 minutos (40s por slide) | 12 slides
+
+Gerado a partir de: Docs/00-visao-geral.md, 01-banco-de-dados.md:1, 02-rotas-rest.md:1, 03-regras-de-negocio.md:1, 04-roadmap.md:1, Slide (raiz):5 (ItemCompra spec), Program.cs:1, Data/AppDbContext.cs:21, ToDoList.csproj:1, appsettings.json:12, Controllers/* (9 controllers com Compras), Models/Entities/* (9 entidades com ItemCompra), Models/Enums/* (5 enums)
+Última atualização: 2026-09-04 — Sincronizado com código real + spec Lista de Compras (dotnet build OK, migrations EcossistemaOrganizacaoPessoal + AddItemCompra)

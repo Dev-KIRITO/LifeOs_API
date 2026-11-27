@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Docs/">
+    <File Path="Slide" />
+  </Folder>
+  <Project Path="LifeOs-API.csproj" />
+</Solution>

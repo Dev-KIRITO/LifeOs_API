@@ -1,0 +1,186 @@
+@ToDoList_HostAddress = http://localhost:5026
+@token = eyJ...
+
+### Auth - Register
+POST {{ToDoList_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nome": "Teste",
+  "email": "teste@mail.com",
+  "senha": "123456"
+}
+
+### Auth - Login
+POST {{ToDoList_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "teste@mail.com",
+  "senha": "123456"
+}
+
+### Tarefa - Listar (compatível front antigo)
+GET {{ToDoList_HostAddress}}/api/tarefa
+Authorization: Bearer {{token}}
+
+### Tarefa - Criar simples (front antigo)
+POST {{ToDoList_HostAddress}}/api/tarefa
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Minha tarefa",
+  "descricao": "Descrição simples"
+}
+
+### Tarefa - Criar completa (nova)
+POST {{ToDoList_HostAddress}}/api/tarefa
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Estudar EF Core",
+  "descricao": "cap 3",
+  "prioridade": 2,
+  "status": 0,
+  "dataVencimento": "2026-09-01T00:00:00Z",
+  "recorrencia": 1,
+  "recorrenciaIntervalo": 1
+}
+
+### Tarefa - Listar com filtros
+GET {{ToDoList_HostAddress}}/api/tarefa?status=0&prioridade=2&search=estudar
+Authorization: Bearer {{token}}
+
+### Tarefa - Atualizar status
+PATCH {{ToDoList_HostAddress}}/api/tarefa/{id}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": 2
+}
+
+### Categorias - CRUD
+POST {{ToDoList_HostAddress}}/api/categorias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Trabalho",
+  "cor": "#6366F1",
+  "icone": "briefcase"
+}
+
+###
+GET {{ToDoList_HostAddress}}/api/categorias
+Authorization: Bearer {{token}}
+
+### Projetos - CRUD
+POST {{ToDoList_HostAddress}}/api/projetos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "App Organização",
+  "descricao": "Ecossistema pessoal",
+  "cor": "#10B981"
+}
+
+###
+GET {{ToDoList_HostAddress}}/api/projetos
+Authorization: Bearer {{token}}
+
+### Hábitos - Criar
+POST {{ToDoList_HostAddress}}/api/habitos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Beber água",
+  "descricao": "2L por dia",
+  "cor": "#06B6D4",
+  "icone": "droplet",
+  "frequencia": 0
+}
+
+### Hábitos - Checkin
+POST {{ToDoList_HostAddress}}/api/habitos/{id}/checkin
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "data": "2026-08-27",
+  "concluido": true
+}
+
+###
+GET {{ToDoList_HostAddress}}/api/habitos/{id}/streak
+Authorization: Bearer {{token}}
+
+### Eventos - Criar
+POST {{ToDoList_HostAddress}}/api/eventos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Reunião sprint",
+  "descricao": "Review",
+  "local": "Sala 3",
+  "dataInicio": "2026-08-28T14:00:00Z",
+  "dataFim": "2026-08-28T15:00:00Z",
+  "cor": "#F59E0B",
+  "lembreteMinutosAntes": 15
+}
+
+###
+GET {{ToDoList_HostAddress}}/api/eventos?de=2026-08-01T00:00:00Z&ate=2026-08-31T00:00:00Z
+Authorization: Bearer {{token}}
+
+### Compras - Listar
+GET {{ToDoList_HostAddress}}/api/compras
+Authorization: Bearer {{token}}
+
+### Compras - Criar
+POST {{ToDoList_HostAddress}}/api/compras
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Leite",
+  "quantidade": 2,
+  "unidade": "L",
+  "categoriaId": null,
+  "comprado": false
+}
+
+### Compras - Buscar por Id
+GET {{ToDoList_HostAddress}}/api/compras/{id}
+Authorization: Bearer {{token}}
+
+### Compras - Atualizar
+PUT {{ToDoList_HostAddress}}/api/compras/{id}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nome": "Leite Integral",
+  "quantidade": 3,
+  "unidade": "L",
+  "categoriaId": null,
+  "comprado": true
+}
+
+### Compras - Marcar como comprado
+PATCH {{ToDoList_HostAddress}}/api/compras/{id}/comprado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "comprado": true
+}
+
+### Compras - Deletar
+DELETE {{ToDoList_HostAddress}}/api/compras/{id}
+Authorization: Bearer {{token}}
