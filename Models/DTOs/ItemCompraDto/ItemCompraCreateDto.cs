@@ -18,6 +18,9 @@ namespace ToDoList.Models.DTOs.ItemCompraDto
 
         public Guid? CategoriaId { get; set; }
 
+        [MaxLength(50, ErrorMessage = "Categoria deve ter no máximo 50 caracteres")]
+        public string? Categoria { get; set; }
+
         public bool Comprado { get; set; } = false;
     }
 }

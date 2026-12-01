@@ -6,8 +6,8 @@ namespace ToDoList.Models.DTOs.Auth
     {
         [Required(ErrorMessage = "o e-mail é obrigatório!")]
         [EmailAddress(ErrorMessage = "E-mail em formato inválido!")]
-        public string Email { get; set; }
+        public string Email { get; set; } = string.Empty;
         [Required(ErrorMessage = "A senha é obrigatória!")]
-        public string Senha { get; set; }
+        public string Senha { get; set; } = string.Empty;
     }
 }

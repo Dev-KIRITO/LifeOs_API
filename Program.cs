@@ -1,21 +1,32 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Text;
 using ToDoList.Data;
 using ToDoList.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// CORS lido de FRONTEND_URL (contrato: localhost:3000 e localhost:5173)
+var allowedOrigins = (builder.Configuration["FRONTEND_URL"]
+        ?? "http://localhost:3000;https://localhost:3000;http://localhost:5173")
+    .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+// Fail-fast: a chave JWT vem de Jwt__Key no .env
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey))
+    throw new InvalidOperationException("Jwt:Key não configurada. Defina JWT_KEY no .env.");
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("DevCors", policy =>
-        policy.AllowAnyOrigin()
+    options.AddPolicy("AppCors", policy =>
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
@@ -86,11 +97,11 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseCors("DevCors");
-app.UseHttpsRedirection();
+app.UseCors("AppCors");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
 app.Run();
 /*Documentação*/

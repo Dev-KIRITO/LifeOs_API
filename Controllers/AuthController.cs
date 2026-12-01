@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,8 @@ namespace ToDoList.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
+        private static readonly string DummyPasswordHash = BCrypt.Net.BCrypt.HashPassword("senha-ficticia-para-timing");
+
         private readonly AppDbContext _context;
         private readonly AuthService _authService;
         private readonly UsuarioService _usuarioService;
@@ -29,6 +32,9 @@ namespace ToDoList.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<UsuarioResponseDto>> GetById(Guid id)
         {
+            var usuarioId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            if (usuarioId != id) return Forbid();
+
             var usuario = await _usuarioService.GetByIdAsync(id);
             return usuario is not null ? Ok(usuario) : NotFound();
         }
@@ -41,9 +47,13 @@ namespace ToDoList.Controllers
                 var novoUsuario = await _usuarioService.CreateAsync(dto);
                 return CreatedAtAction(nameof(GetById), new { id = novoUsuario.Id }, novoUsuario);
             }
-            catch (Exception ex)
+            catch (InvalidOperationException ex)
             {
                 return BadRequest(new { message = ex.Message });
+            }
+            catch (Exception)
+            {
+                return BadRequest(new { message = "Não foi possível criar a conta. Tente novamente mais tarde." });
             }
         }
 
@@ -55,8 +65,11 @@ namespace ToDoList.Controllers
             var usuario = await _context.Usuarios
                 .FirstOrDefaultAsync(u => u.Email.ToLower() == emailNorm);
 
-            // Verifica se o usuário existe e se a senha (Hash) é válida
-            if (usuario == null || !BCrypt.Net.BCrypt.Verify(dto.Senha, usuario.PasswordHash))
+            // Sempre executa o BCrypt.Verify para evitar timing attack (enumeração de usuários)
+            var hashParaVerificar = usuario?.PasswordHash ?? DummyPasswordHash;
+            var senhaValida = BCrypt.Net.BCrypt.Verify(dto.Senha, hashParaVerificar);
+
+            if (usuario == null || !senhaValida)
             {
                 return Unauthorized(new { message = "E-mail ou senha inválidos." });
             }
@@ -69,6 +82,17 @@ namespace ToDoList.Controllers
                 token = token,
                 usuario = new { usuario.Id, usuario.Nome, usuario.Email }
             });
+        }
+
+        [Authorize]
+        [HttpPost("trocar-senha")]
+        public async Task<IActionResult> TrocarSenha([FromBody] TrocarSenhaDto dto)
+        {
+            var usuarioId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var (ok, erro) = await _usuarioService.TrocarSenhaAsync(usuarioId, dto.SenhaAtual, dto.NovaSenha);
+
+            if (erro != null) return BadRequest(new { message = erro });
+            return ok ? NoContent() : NotFound();
         }
     }
 }

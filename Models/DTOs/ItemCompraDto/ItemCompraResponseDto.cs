@@ -7,6 +7,7 @@ namespace ToDoList.Models.DTOs.ItemCompraDto
         public decimal Quantidade { get; set; }
         public string? Unidade { get; set; }
         public Guid? CategoriaId { get; set; }
+        public string? Categoria { get; set; }
         public bool Comprado { get; set; }
         public Guid UsuarioId { get; set; }
         public DateTime DataCriacao { get; set; }

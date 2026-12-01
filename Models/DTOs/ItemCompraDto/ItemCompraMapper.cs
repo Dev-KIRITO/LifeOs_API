@@ -11,6 +11,7 @@ namespace ToDoList.Models.DTOs.ItemCompraDto
             Quantidade = e.Quantidade,
             Unidade = e.Unidade,
             CategoriaId = e.CategoriaId,
+            Categoria = e.Categoria?.Nome,
             Comprado = e.Comprado,
             UsuarioId = e.UsuarioId,
             DataCriacao = e.DataCriacao,
