@@ -22,7 +22,9 @@ services:
       db:
         condition: service_healthy
     networks:
-      - app-network
+      app-network:
+        aliases:
+          - api
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
       interval: 10s
