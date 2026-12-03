@@ -19,13 +19,60 @@ namespace ToDoList.Controllers
         private readonly AppDbContext _context;
         private readonly AuthService _authService;
         private readonly UsuarioService _usuarioService;
+        private readonly IConfiguration _config;
 
 
-        public AuthController(AppDbContext context, AuthService authservice, UsuarioService usuarioservice)
+        public AuthController(AppDbContext context, AuthService authservice, UsuarioService usuarioservice,
+            IConfiguration config)
         {
             _context = context;
             _authService = authservice;
             _usuarioService = usuarioservice;
+            _config = config;
+        }
+
+        private static string CookieName(IConfiguration config) =>
+            config[AuthCookieDefaults.ConfigurationKey] ?? AuthCookieDefaults.Name;
+
+        private CookieOptions BuildCookieOptions(DateTimeOffset? expires = null)
+        {
+            var sameSiteRaw = _config["Auth:SameSite"]?.Trim();
+            var sameSite = sameSiteRaw?.ToUpperInvariant() switch
+            {
+                "NONE" => SameSiteMode.None,
+                "STRICT" => SameSiteMode.Strict,
+                _ => SameSiteMode.Lax
+            };
+
+            var secureRaw = _config["Auth:Secure"]?.Trim();
+            var secure = secureRaw?.ToUpperInvariant() switch
+            {
+                "TRUE" => true,
+                "FALSE" => false,
+                // Auto: Secure apenas quando a requisição chega por HTTPS.
+                // Em Docker/HTTP local (http://localhost:5026) o navegador
+                // descartaria um cookie Secure — por isso segue Request.IsHttps.
+                _ => Request.IsHttps
+            };
+
+            // SameSite=None só é aceito pelo navegador com Secure;
+            // em HTTP puro o cookie não será enviado de qualquer forma.
+            if (sameSite == SameSiteMode.None)
+                secure = true;
+
+            var options = new CookieOptions
+            {
+                HttpOnly = true,
+                SameSite = sameSite,
+                Secure = secure,
+                Path = _config["Auth:CookiePath"] ?? "/",
+                IsEssential = true
+            };
+
+            if (expires.HasValue)
+                options.Expires = expires;
+
+            return options;
         }
 
         [Authorize]
@@ -77,11 +124,35 @@ namespace ToDoList.Controllers
             // Gera o Token JWT usando o serviço que criamos
             var token = _authService.GerarToken(usuario);
 
+            // Cookie HttpOnly com expiração alinhada ao JWT emitido
+            var jwtValidTo = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler()
+                .ReadJwtToken(token).ValidTo;
+            var cookieExpires = new DateTimeOffset(DateTime.SpecifyKind(jwtValidTo, DateTimeKind.Utc));
+
+            Response.Cookies.Append(CookieName(_config), token, BuildCookieOptions(cookieExpires));
+
             return Ok(new
             {
                 token = token,
                 usuario = new { usuario.Id, usuario.Nome, usuario.Email }
             });
+        }
+
+        [Authorize]
+        [HttpPost("logout")]
+        public IActionResult Logout()
+        {
+            Response.Cookies.Delete(CookieName(_config), BuildCookieOptions());
+            return NoContent();
+        }
+
+        [Authorize]
+        [HttpGet("me")]
+        public async Task<ActionResult<UsuarioResponseDto>> Me()
+        {
+            var usuarioId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var usuario = await _usuarioService.GetByIdAsync(usuarioId);
+            return usuario is not null ? Ok(usuario) : NotFound();
         }
 
         [Authorize]

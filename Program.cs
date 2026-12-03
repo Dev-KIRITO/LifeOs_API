@@ -11,14 +11,19 @@ using ToDoList.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // CORS lido de FRONTEND_URL (contrato: localhost:3000 e localhost:5173)
+// Aceita separador ';' (contrato) ou ',' (tolerância a .env legado).
 var allowedOrigins = (builder.Configuration["FRONTEND_URL"]
         ?? "http://localhost:3000;https://localhost:3000;http://localhost:5173")
-    .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    .Split(';', ',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
 // Fail-fast: a chave JWT vem de Jwt__Key no .env
 var jwtKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey))
     throw new InvalidOperationException("Jwt:Key não configurada. Defina JWT_KEY no .env.");
+
+// Nome do cookie de sessão HttpOnly — mesma fonte usada no AuthController
+var authCookieName = builder.Configuration[AuthCookieDefaults.ConfigurationKey]
+    ?? AuthCookieDefaults.Name;
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -28,7 +33,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AppCors", policy =>
         policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
-              .AllowAnyMethod());
+              .AllowAnyMethod()
+              .AllowCredentials());
 });
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -52,6 +58,21 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(
             Encoding.ASCII.GetBytes(builder.Configuration["Jwt:Key"]!))
+    };
+
+    // Retrocompatibilidade: lê do cookie HttpOnly quando não há Authorization: Bearer
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            if (string.IsNullOrEmpty(context.Token))
+            {
+                var cookieToken = context.Request.Cookies[authCookieName];
+                if (!string.IsNullOrEmpty(cookieToken))
+                    context.Token = cookieToken;
+            }
+            return Task.CompletedTask;
+        }
     };
 });
 

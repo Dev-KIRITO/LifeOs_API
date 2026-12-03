@@ -13,6 +13,11 @@ services:
       Jwt__Issuer: ${JWT_ISSUER}
       Jwt__Audience: ${JWT_AUDIENCE}
       FRONTEND_URL: ${FRONTEND_URL}
+      # Sessão via cookie HttpOnly (cross-origin exige SameSite=None + Secure=true/HTTPS)
+      # Auto = Secure apenas quando a requisição chega por HTTPS (funciona em HTTP local)
+      Auth__CookieName: ${AUTH_COOKIE_NAME:-lifeos.session}
+      Auth__SameSite: ${AUTH_SAME_SITE:-Lax}
+      Auth__Secure: ${AUTH_SECURE:-Auto}
     depends_on:
       db:
         condition: service_healthy
